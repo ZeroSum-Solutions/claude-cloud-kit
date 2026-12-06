@@ -32,6 +32,38 @@ GHCR redirects to `pkg-containers.githubusercontent.com` and ECR Public to a Clo
 the error names the new host; add it. Edit the Default environment rather than adding a second
 one, so `claude --cloud` picks it without `/remote-env`.
 
+## Dispatch from the Mac (cswap seats)
+
+Environments, GitHub access and sessions belong to one claude.ai account. `claude --cloud`
+and the `RemoteTrigger` tool act as the seat the CLI runs as. A seat can take cloud work
+when GitHub is connected (claude.ai/connect-github) and its Default environment is set up as
+in Install. State checked on 2026-12-05 (`cswap list` numbers):
+
+| Seat | Default environment | Kit setup script | GitHub |
+|---|---|---|---|
+| 2 | `env_01Pgt4nTDGdJqimLgV9jjacC` | yes, plus the eight Docker hosts | connected |
+| 1 | not seen (claude.ai sign-in needs a human) | not checked | not connected: `claude --cloud` says so |
+| 3 | none | no | not checked |
+
+`remote.defaultEnvironmentId` in `~/.claude/settings.json` is shared by every seat, so pass
+the seat's own id per call. `claude --cloud` refuses to run without a terminal, so an agent
+runs it under a pseudo-terminal (Python `pty`; the first run in a folder asks to trust it):
+
+```bash
+cd <repo checkout on the branch to start from>
+cswap run 2 -- --settings '{"remote":{"defaultEnvironmentId":"env_01Pgt4nTDGdJqimLgV9jjacC"}}' \
+  --cloud "<brief>"
+# prints: Created cloud session: <title> / View: https://claude.ai/code/session_<id>
+```
+
+The VM clones the GitHub branch, not the local checkout. Read a run from the same seat with
+`RemoteTrigger` `get_run_log` and `session_id: cse_<id>` (same suffix as `session_<id>`), for
+example `cswap run 2 -- -p '<ask for get_run_log>' --allowedTools RemoteTrigger`. Send a
+follow-up with `cswap run 2 -- -p "<message>" --cloud session_<id>` (verified on 2026-10-28,
+not re-tested since). Workers on a repo that is
+not in `policy/client-repos.txt` must be told not to run `land` when someone else merges: `land`
+auto-merges every repo of the owner allowlist.
+
 ## What a session gets
 
 | Piece | What it does |
