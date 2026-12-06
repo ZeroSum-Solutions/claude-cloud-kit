@@ -37,13 +37,13 @@ one, so `claude --cloud` picks it without `/remote-env`.
 Environments, GitHub access and sessions belong to one claude.ai account. `claude --cloud`
 and the `RemoteTrigger` tool act as the seat the CLI runs as. A seat can take cloud work
 when GitHub is connected (claude.ai/connect-github) and its Default environment is set up as
-in Install. State checked on 2026-12-05 (`cswap list` numbers):
+in Install. State on 2026-12-05 (`cswap list` numbers; they drift, so confirm the email with `cswap list`):
 
 | Seat | Default environment | Kit setup script | GitHub |
 |---|---|---|---|
-| 2 | `env_01Pgt4nTDGdJqimLgV9jjacC` | yes, plus the eight Docker hosts | connected |
+| 2 | `env_01Pgt4nTDGdJqimLgV9jjacC` | yes, plus the eight Docker hosts and `SUPABASE_INTERNAL_IMAGE_REGISTRY=ghcr.io` | connected |
 | 1 | not seen (claude.ai sign-in needs a human) | not checked | not connected: `claude --cloud` says so |
-| 3 | none | no | not checked |
+| 3 | not checked (an earlier note says none) | not checked | not checked |
 
 `remote.defaultEnvironmentId` in `~/.claude/settings.json` is shared by every seat, so pass
 the seat's own id per call. `claude --cloud` refuses to run without a terminal, so an agent
